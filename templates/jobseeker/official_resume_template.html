@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 20px;">
+  <a href="{{ url_for('resume.resume_template_download') }}" class="btn btn-primary">Download Template PDF</a>
+</div>
+<div class="resume-paper">
+  <!-- OFFICIAL TEMPLATE IDENTIFIER: RESUME_BUILDER_V1 -->
+  <div style="position: absolute; top: -9999px; left: -9999px; font-size: 1px; color: transparent;">OFFICIAL_TEMPLATE_IDENTIFIER_RESUME_BUILDER_V1</div>
+  <header>
+    <h1>AVERY DAVIS</h1>
+    <p class="contact-info">
+      San Francisco, CA | (555) 123-4567 | avery.davis@email.com | linkedin.com/in/averydavis
+    </p>
+  </header>
+  <section>
+    <h2>Professional Summary</h2>
+    <p>Results-driven software engineer with over 5 years of experience in building scalable web applications. Passionate about clean code, user experience, and modern front-end frameworks. Proven track record of improving application performance and leading cross-functional teams to deliver high-impact products.</p>
+  </section>
+  <section>
+    <h2>Work Experience</h2>
+    <div class="job">
+      <div class="flex-row">
+        <span class="bold">Senior Frontend Engineer</span>
+        <span class="italic">Tech Solutions Inc. | 2021 – Present</span>
+      </div>
+      <ul>
+        <li>Led the migration of a monolithic frontend to a micro-frontend architecture, resulting in a 30% increase in development velocity.</li>
+        <li>Optimized application bundle sizes by 40% through code splitting and tree shaking techniques.</li>
+        <li>Mentored junior developers and conducted code reviews to ensure maintainability and high code quality.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="flex-row">
+        <span class="bold">Frontend Developer</span>
+        <span class="italic">Creative Web Agency | 2018 – 2021</span>
+      </div>
+      <ul>
+        <li>Developed responsive user interfaces for diverse clients using React, TypeScript, and Tailwind CSS.</li>
+        <li>Collaborated closely with UI/UX designers to implement pixel-perfect, accessible designs.</li>
+        <li>Reduced page load times by 20% by implementing performance best practices and image optimizations.</li>
+      </ul>
+    </div>
+  </section>
+  <section>
+    <h2>Education</h2>
+    <div class="job">
+      <div class="flex-row">
+        <span class="bold">Bachelor of Science in Computer Science</span>
+        <span class="italic">University of California, Berkeley | 2014 – 2018</span>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Skills</h2>
+    <div class="skills-grid">
+      <div class="skill-category"><strong>Languages:</strong></div>
+      <div class="skill-list">JavaScript (ES6+), TypeScript, HTML5, CSS3, Python</div>
+      <div class="skill-category"><strong>Frameworks/Libraries:</strong></div>
+      <div class="skill-list">React, Vue.js, Next.js, Node.js, Express</div>
+      <div class="skill-category"><strong>Tools & Platforms:</strong></div>
+      <div class="skill-list">Git, Docker, AWS, Figma, Webpack</div>
+    </div>
+  </section>
+  <section>
+    <h2>Projects</h2>
+    <div class="job">
+      <div class="flex-row">
+        <span class="bold">Student Portal Redesign</span>
+        <span class="italic">React, Flask, PostgreSQL</span>
+      </div>
+      <p>Designed and launched a responsive student portal that improved course registration efficiency by 25% and reduced support requests by 15%.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Certifications</h2>
+    <ul>
+      <li>AWS Certified Solutions Architect – Associate</li>
+      <li>Meta Front-End Developer Professional Certificate</li>
+    </ul>
+  </section>
+</div>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f3f4f6;
+  padding: 40px 20px;
+  line-height: 1.5;
+  color: #000;
+}
+.resume-paper {
+  max-width: 850px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 60px;
+  min-height: 1100px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+h1 {
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.contact-info {
+  font-size: 0.9rem;
+  color: #444;
+}
+section {
+  margin-bottom: 25px;
+}
+h2 {
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 5px;
+  margin-bottom: 15px;
+  color: #333;
+}
+.flex-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+.bold {
+  font-weight: bold;
+}
+.italic {
+  font-style: italic;
+  color: #555;
+}
+ul {
+  padding-left: 20px;
+  margin-bottom: 10px;
+}
+li {
+  margin-bottom: 5px;
+  font-size: 0.95rem;
+}
+.job {
+  margin-bottom: 15px;
+}
+.skills-grid {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 10px;
+}
+.skill-category {
+  font-weight: bold;
+}
+</style>
+{% endblock %}

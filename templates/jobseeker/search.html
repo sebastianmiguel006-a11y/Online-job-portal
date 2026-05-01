@@ -1,0 +1,689 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="search-container">
+    <!-- Sidebar Filters -->
+    <div class="filter-sidebar">
+        <h2>Filters</h2>
+        
+        <form method="get" action="{{ url_for('search.search_jobs') }}" id="filterForm">
+            <!-- Keyword Search -->
+            <div class="filter-group">
+                <label for="keyword">Keyword</label>
+                <input 
+                    type="text" 
+                    name="keyword" 
+                    id="keyword" 
+                    placeholder="Job title, skill..."
+                    value="{{ keyword }}"
+                >
+            </div>
+
+            <!-- Location -->
+            <div class="filter-group">
+                <label for="location">Location</label>
+                <input 
+                    type="text" 
+                    name="location" 
+                    id="location" 
+                    placeholder="City, country..."
+                    value="{{ location }}"
+                >
+            </div>
+
+            <!-- Salary Range -->
+            <div class="filter-group">
+                <label>Salary Range</label>
+                <div class="salary-inputs">
+                    <input 
+                        type="number" 
+                        name="min_salary" 
+                        placeholder="Min"
+                        value="{{ min_salary }}"
+                    >
+                    <span>—</span>
+                    <input 
+                        type="number" 
+                        name="max_salary" 
+                        placeholder="Max"
+                        value="{{ max_salary }}"
+                    >
+                </div>
+            </div>
+
+            <!-- Experience Level -->
+            <div class="filter-group">
+                <label for="experience">Experience Level (years)</label>
+                <select name="experience" id="experience">
+                    <option value="">Any</option>
+                    <option value="0" {% if experience == '0' %}selected{% endif %}>Entry Level (0+ years)</option>
+                    <option value="2" {% if experience == '2' %}selected{% endif %}>Mid Level (2+ years)</option>
+                    <option value="5" {% if experience == '5' %}selected{% endif %}>Senior (5+ years)</option>
+                    <option value="10" {% if experience == '10' %}selected{% endif %}>Expert (10+ years)</option>
+                </select>
+            </div>
+
+            <!-- Sort -->
+            <div class="filter-group">
+                <label for="sort">Sort By</label>
+                <select name="sort" id="sort">
+                    <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Most Recent</option>
+                    <option value="salary_high" {% if sort_by == 'salary_high' %}selected{% endif %}>Salary: High to Low</option>
+                    <option value="salary_low" {% if sort_by == 'salary_low' %}selected{% endif %}>Salary: Low to High</option>
+                    <option value="experience" {% if sort_by == 'experience' %}selected{% endif %}>Experience Required</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-search-filter">Search</button>
+            <a href="{{ url_for('search.search_jobs') }}" class="btn-clear">Clear Filters</a>
+        </form>
+
+        <!-- Quick Filters -->
+        <div class="quick-filters">
+            <h3>Quick Links</h3>
+            <a href="{{ url_for('search.recommended_jobs') }}" class="quick-filter-btn">
+                Recommended for Me
+            </a>
+            <a href="{{ url_for('search.saved_jobs') }}" class="quick-filter-btn">
+                Saved Jobs
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="search-results">
+        <!-- Search Header -->
+        <div class="search-header">
+            <h1>Job Search Results</h1>
+            <p>Found <strong>{{ total_count }}</strong> job{{ 's' if total_count != 1 else '' }} 
+                {% if total_count < all_count %} ({{ all_count }} total available){% endif %}</p>
+        </div>
+
+        <!-- Active Filters Display -->
+        {% if keyword or location or min_salary or max_salary or experience %}
+        <div class="active-filters">
+            <span class="filters-label">Active Filters:</span>
+            {% if keyword %}
+            <span class="filter-tag">
+                {{ keyword }}
+                <a href="?">✕</a>
+            </span>
+            {% endif %}
+            {% if location %}
+            <span class="filter-tag">
+                {{ location }}
+                <a href="?">✕</a>
+            </span>
+            {% endif %}
+            {% if min_salary or max_salary %}
+            <span class="filter-tag">
+                ${{ min_salary or '0' }}-${{ max_salary or 'Any' }}
+                <a href="?">✕</a>
+            </span>
+            {% endif %}
+            {% if experience %}
+            <span class="filter-tag">
+                {{ experience }}+ years
+                <a href="?">✕</a>
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Jobs List -->
+        {% if jobs %}
+        <div class="scroll-notice">
+            <span>Scroll down to keep discovering jobs.</span>
+        </div>
+        <div class="jobs-list" id="jobsList" data-current-page="{{ current_page }}" data-has-more="{{ 'true' if total_count > page_size else 'false' }}">
+            {% for job in jobs %}
+            <div class="job-search-card">
+                <div class="job-card-header">
+                    <div class="job-title-section">
+                        <h2 class="job-title">{{ job.title }}</h2>
+                        <button 
+                            class="save-job-btn {% if job.is_saved %}saved{% endif %}" 
+                            onclick="toggleSaveJob({{ job.id }}, this)"
+                            title="{% if job.is_saved %}Unsave{% else %}Save{% endif %}"
+                        >
+                            {% if job.is_saved %}*{% else %}o{% endif %}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="job-meta-info">
+                    <span class="meta-tag">{{ job.location }}</span>
+                    <span class="meta-tag">{{ job.salary }}</span>
+                    <span class="meta-tag">{{ job.experience }} years experience</span>
+                </div>
+
+                <p class="job-description">
+                    {{ job.description[:200] }}...
+                </p>
+
+                <div class="job-actions">
+                    <a href="{{ url_for('jobseeker.view_job', job_id=job.id) }}" class="btn-view-job">
+                        View Details
+                    </a>
+                    <a href="{{ url_for('jobseeker.apply_job', job_id=job.id) }}" class="btn-apply-job">
+                        Apply Now
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="infinite-loader" id="infiniteLoader">
+            Loading more jobs...
+        </div>
+        {% else %}
+        <div class="empty-results">
+            <h3>No jobs found</h3>
+            <p>Try adjusting your filters or search criteria</p>
+            <a href="{{ url_for('search.search_jobs') }}" class="btn-primary">Clear Filters</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.search-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 32px;
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Sidebar */
+.filter-sidebar {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    height: fit-content;
+    position: sticky;
+    top: 80px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.filter-sidebar h2 {
+    color: #1d2226;
+    font-size: 1.3em;
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-weight: 600;
+}
+
+.filter-group {
+    margin-bottom: 24px;
+}
+
+.filter-group label {
+    display: block;
+    font-weight: 600;
+    color: #1d2226;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+}
+
+.filter-group input,
+.filter-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e1e5e9;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    outline: none;
+    border-color: #0077b5;
+    box-shadow: 0 0 0 2px rgba(0, 119, 181, 0.1);
+}
+
+.salary-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.salary-inputs input {
+    flex: 1;
+}
+
+.salary-inputs span {
+    color: #5f6368;
+}
+
+.btn-search-filter {
+    width: 100%;
+    padding: 12px;
+    background: #0077b5;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: background 0.2s;
+}
+
+.btn-search-filter:hover {
+    background: #005885;
+}
+
+.btn-clear {
+    width: 100%;
+    padding: 10px;
+    background: #f3f2ef;
+    color: #0077b5;
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    transition: background 0.2s;
+}
+
+.btn-clear:hover {
+    background: #e1e5e9;
+}
+
+.quick-filters {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #e1e5e9;
+}
+
+.quick-filters h3 {
+    color: #1d2226;
+    font-size: 1em;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.quick-filter-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #e3f2fd;
+    color: #0077b5;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 8px;
+    text-align: left;
+    transition: all 0.2s;
+}
+
+.quick-filter-btn:hover {
+    background: #bbdefb;
+    color: #005885;
+}
+
+/* Main Results */
+.search-results {
+    flex: 1;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.search-header {
+    background: white;
+    padding: 24px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.search-header h1 {
+    color: #1d2226;
+    margin: 0 0 8px;
+    font-size: 2em;
+}
+
+.search-header p {
+    color: #5f6368;
+    margin: 0;
+    font-size: 1em;
+}
+
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    align-items: center;
+}
+
+.filters-label {
+    color: #5f6368;
+    font-weight: 500;
+    margin-right: 8px;
+}
+
+.filter-tag {
+    background: #e3f2fd;
+    color: #0077b5;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.85em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.filter-tag a {
+    color: #0077b5;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.filter-tag a:hover {
+    color: #005885;
+}
+
+.jobs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.scroll-notice {
+    background: #ffffff;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    color: #5f6368;
+    font-weight: 600;
+    text-align: center;
+}
+
+.infinite-loader {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 0;
+    color: #5f6368;
+    font-size: 0.95em;
+}
+
+.job-search-card {
+    background: white;
+    border: 1px solid #e1e5e9;
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.2s;
+}
+
+.job-search-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #0077b5;
+}
+
+.job-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.job-title-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1;
+}
+
+.job-title {
+    color: #1d2226;
+    margin: 0;
+    font-size: 1.3em;
+    font-weight: 600;
+    flex: 1;
+}
+
+.save-job-btn {
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+    transition: transform 0.2s;
+    padding: 0;
+    color: #ffc107;
+}
+
+.save-job-btn:hover {
+    transform: scale(1.2);
+}
+
+.save-job-btn.saved {
+    color: #ffc107;
+}
+
+.job-meta-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.meta-tag {
+    background: #f8f9fa;
+    color: #5f6368;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.job-description {
+    color: #5f6368;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+.job-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-view-job,
+.btn-apply-job {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+}
+
+.btn-view-job {
+    background: #e3f2fd;
+    color: #0077b5;
+}
+
+.btn-view-job:hover {
+    background: #bbdefb;
+    color: #005885;
+}
+
+.btn-apply-job {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-apply-job:hover {
+    background: #005885;
+}
+
+.empty-results {
+    background: white;
+    border-radius: 8px;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.empty-results h3 {
+    color: #1d2226;
+    margin-bottom: 12px;
+}
+
+.empty-results p {
+    color: #5f6368;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 1024px) {
+    .search-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .filter-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .job-meta-info {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .job-actions {
+        flex-direction: column;
+    }
+    
+    .btn-view-job,
+    .btn-apply-job {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+function toggleSaveJob(jobId, button) {
+    const isSaved = button.classList.contains('saved');
+    const url = isSaved 
+        ? `/job/${jobId}/unsave` 
+        : `/job/${jobId}/save`;
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            button.classList.toggle('saved');
+            button.textContent = isSaved ? 'o' : '*';
+            button.title = isSaved ? 'Save' : 'Unsave';
+        }
+    });
+}
+
+function renderJobCard(job) {
+    const card = document.createElement('div');
+    card.className = 'job-search-card';
+    card.innerHTML = `
+        <div class="job-card-header">
+            <div class="job-title-section">
+                <h2 class="job-title">${job.title}</h2>
+                <button class="save-job-btn ${job.is_saved ? 'saved' : ''}" onclick="toggleSaveJob(${job.id}, this)" title="${job.is_saved ? 'Unsave' : 'Save'}">
+                    ${job.is_saved ? '*' : 'o'}
+                </button>
+            </div>
+        </div>
+        <div class="job-meta-info">
+            <span class="meta-tag">${job.location}</span>
+            <span class="meta-tag">${job.salary}</span>
+            <span class="meta-tag">${job.experience} years experience</span>
+        </div>
+        <p class="job-description">${job.description}</p>
+        <div class="job-actions">
+            <a href="/job/${job.id}" class="btn-view-job">View Details</a>
+            <a href="/job/${job.id}/apply" class="btn-apply-job">Apply Now</a>
+        </div>
+    `;
+    return card;
+}
+
+function loadMoreJobs() {
+    const jobsList = document.getElementById('jobsList');
+    const loader = document.getElementById('infiniteLoader');
+    const hasMore = jobsList.dataset.hasMore === 'true';
+
+    if (!hasMore || loader.dataset.loading === 'true') {
+        if (!hasMore) {
+            loader.textContent = 'No more jobs to load.';
+        }
+        return;
+    }
+
+    loader.dataset.loading = 'true';
+    const nextPage = parseInt(jobsList.dataset.currentPage, 10) + 1;
+    const params = new URLSearchParams(window.location.search);
+    params.set('ajax', '1');
+    params.set('page', nextPage);
+
+    loader.textContent = 'Loading more jobs...';
+
+    fetch(`${window.location.pathname}?${params.toString()}`)
+        .then(response => response.json())
+        .then(data => {
+            data.jobs.forEach(job => {
+                jobsList.appendChild(renderJobCard(job));
+            });
+            jobsList.dataset.currentPage = data.next_page - 1;
+            jobsList.dataset.hasMore = data.has_more ? 'true' : 'false';
+            loader.textContent = data.has_more ? 'Scroll for more jobs...' : 'No more jobs available.';
+        })
+        .catch(() => {
+            loader.textContent = 'Unable to load more jobs right now.';
+        })
+        .finally(() => {
+            loader.dataset.loading = 'false';
+        });
+}
+
+function setupInfiniteScroll() {
+    const loader = document.getElementById('infiniteLoader');
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                loadMoreJobs();
+            }
+        });
+    }, {
+        rootMargin: '0px 0px 200px 0px',
+        threshold: 0.1
+    });
+
+    observer.observe(loader);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const jobsList = document.getElementById('jobsList');
+    if (jobsList && jobsList.dataset.hasMore === 'true') {
+        setupInfiniteScroll();
+    }
+});
+</script>
+
+{% endblock %}

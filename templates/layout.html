@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Online Job Portal</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <div class="logo">
+            <h1>JobPortal</h1>
+        </div>
+
+        <nav class="main-nav">
+            <a href="/">Home</a>
+
+            {% if session.user_id %}
+                {% if session.user_role == 'jobseeker' %}
+                    <a href="{{ url_for('search.search_jobs') }}">Search Jobs</a>
+                    <a href="{{ url_for('search.recommended_jobs') }}">Recommended</a>
+                    <a href="{{ url_for('resume.resume_list') }}">My Resumes</a>
+                    <a href="{{ url_for('search.saved_jobs') }}">Saved Jobs</a>
+                    <a href="{{ url_for('jobseeker.manage_profile') }}">Profile</a>
+                    <a href="{{ url_for('jobseeker.my_applications') }}">Applications</a>
+                {% elif session.user_role == 'employer' %}
+                    <a href="{{ url_for('employer.post_job') }}">Post Job</a>
+                {% elif session.user_role == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('search.search_jobs') }}">Search Jobs</a>
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.signup') }}" class="btn-signup">Sign Up</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+            <div class="flash-message {{ category|default('info') }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endwith %}
+
+{% block content %}
+
+{% endblock %}
+
+</div>
+
+</body>
+</html>

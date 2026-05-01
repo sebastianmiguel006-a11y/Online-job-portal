@@ -1,0 +1,218 @@
+{#
+   RESUME BUILDER FORM - USER INPUT PANEL (LEFT SIDE)
+   
+   This form allows users to edit resume content ONLY.
+   All fields map to the ResumeData model.
+#}
+
+<div class="resume-form-container">
+    <form id="resumeForm" class="resume-form">
+        {# CONTACT INFORMATION SECTION #}
+        <fieldset class="form-section">
+            <legend class="form-section-title">Contact Information</legend>
+            
+            <div class="form-group">
+                <label for="fullName">Full Name *</label>
+                <input 
+                    type="text" 
+                    id="fullName" 
+                    name="fullName" 
+                    class="form-input"
+                    placeholder="John Doe"
+                    maxlength="30"
+                    required
+                    data-bind="contact_info.full_name"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    class="form-input"
+                    placeholder="john@example.com"
+                    maxlength="30"
+                    required
+                    data-bind="contact_info.email"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input 
+                    type="tel" 
+                    id="phone" 
+                    name="phone" 
+                    class="form-input"
+                    placeholder="(555) 123-4567"
+                    maxlength="20"
+                    required
+                    data-bind="contact_info.phone"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location/City</label>
+                <input 
+                    type="text" 
+                    id="location" 
+                    name="location" 
+                    class="form-input"
+                    placeholder="New York, NY"
+                    maxlength="30"
+                    data-bind="contact_info.location"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="linkedin">LinkedIn URL</label>
+                <input 
+                    type="url" 
+                    id="linkedin" 
+                    name="linkedin" 
+                    class="form-input"
+                    placeholder="https://linkedin.com/in/johndoe"
+                    maxlength="30"
+                    data-bind="contact_info.linkedin"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="website">Website/Portfolio</label>
+                <input 
+                    type="url" 
+                    id="website" 
+                    name="website" 
+                    class="form-input"
+                    placeholder="https://johndoe.com"
+                    maxlength="30"
+                    data-bind="contact_info.website"
+                />
+            </div>
+        </fieldset>
+
+        {# PROFESSIONAL SUMMARY SECTION #}
+        <fieldset class="form-section">
+            <legend class="form-section-title">Professional Summary</legend>
+            
+            <div class="form-group">
+                <label for="summary">Summary (max 500 characters)</label>
+                <textarea 
+                    id="summary" 
+                    name="summary" 
+                    class="form-textarea"
+                    placeholder="Brief overview of your professional background, key achievements, and career goals."
+                    maxlength="500"
+                    rows="5"
+                    data-bind="professional_summary"
+                ></textarea>
+                <div class="char-counter" data-counter-for="summary">0 / 500</div>
+            </div>
+        </fieldset>
+
+        {# SKILLS SECTION #}
+        <fieldset class="form-section">
+            <legend class="form-section-title">Skills</legend>
+            
+            <div id="skillsList" class="dynamic-list">
+                {# Skills items will be added here #}
+            </div>
+            
+            <button 
+                type="button" 
+                id="addSkillBtn" 
+                class="btn btn-add"
+                onclick="addSkillField()"
+            >
+                + Add Skill
+            </button>
+        </fieldset>
+
+        {# EXPERIENCE SECTION #}
+        <fieldset class="form-section">
+            <legend class="form-section-title">Professional Experience</legend>
+            
+            <div id="experienceList" class="dynamic-list">
+                {# Experience items will be added here #}
+            </div>
+            
+            <button 
+                type="button" 
+                id="addExperienceBtn" 
+                class="btn btn-add"
+                onclick="addExperienceField()"
+            >
+                + Add Experience
+            </button>
+        </fieldset>
+
+        {# EDUCATION SECTION #}
+        <fieldset class="form-section">
+            <legend class="form-section-title">Education</legend>
+            
+            <div id="educationList" class="dynamic-list">
+                {# Education items will be added here #}
+            </div>
+            
+            <button 
+                type="button" 
+                id="addEducationBtn" 
+                class="btn btn-add"
+                onclick="addEducationField()"
+            >
+                + Add Education
+            </button>
+        </fieldset>
+
+        {# CERTIFICATIONS SECTION #}
+        <fieldset class="form-section">
+            <legend class="form-section-title">Certifications</legend>
+            
+            <div id="certificationsList" class="dynamic-list">
+                {# Certifications items will be added here #}
+            </div>
+            
+            <button 
+                type="button" 
+                id="addCertificationBtn" 
+                class="btn btn-add"
+                onclick="addCertificationField()"
+            >
+                + Add Certification
+            </button>
+        </fieldset>
+
+        {# PROJECTS SECTION #}
+        <fieldset class="form-section">
+            <legend class="form-section-title">Projects</legend>
+            
+            <div id="projectsList" class="dynamic-list">
+                {# Projects items will be added here #}
+            </div>
+            
+            <button 
+                type="button" 
+                id="addProjectBtn" 
+                class="btn btn-add"
+                onclick="addProjectField()"
+            >
+                + Add Project
+            </button>
+        </fieldset>
+
+        {# ACTION BUTTONS #}
+        <div class="form-actions">
+            <button type="button" id="saveBtn" class="btn btn-primary" onclick="saveResume()">
+                Save Resume
+            </button>
+            <button type="button" id="exportPdfBtn" class="btn btn-secondary" onclick="exportPdf()">
+                Export as PDF
+            </button>
+            <button type="button" id="previewBtn" class="btn btn-secondary" onclick="togglePreview()">
+                Toggle Preview
+            </button>
+        </div>
+    </form>
+</div>

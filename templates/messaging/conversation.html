@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Conversation with {{ other_user['name'] }}</h5>
+                    <small class="text-muted">{{ other_user['email'] }}</small>
+                </div>
+                
+                <div class="card-body message-container" style="height: 400px; overflow-y: auto; background-color: #f9f9f9;">
+                    {% if messages %}
+                        {% for msg in messages %}
+                            <div class="message-bubble {% if msg['sender_id'] == session['user_id'] %}sent{% else %}received{% endif %} mb-3">
+                                <p class="mb-1" style="{% if msg['sender_id'] == session['user_id'] %}text-align: right;{% endif %}">
+                                    {{ msg['content'] }}
+                                </p>
+                                <small class="text-muted" style="{% if msg['sender_id'] == session['user_id'] %}text-align: right; display: block;{% endif %}">
+                                    {{ msg.get('timestamp', 'Just now') }}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No messages yet. Start the conversation!</p>
+                    {% endif %}
+                </div>
+                
+                <div class="card-footer">
+                    <form method="POST" action="{{ url_for('messaging.send_message') }}">
+                        <div class="input-group">
+                            <input type="hidden" name="receiver_id" value="{{ other_user['id'] }}">
+                            <textarea class="form-control" name="content" placeholder="Type your message..." rows="3" required></textarea>
+                            <button class="btn btn-primary" type="submit">Send</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <a href="{{ url_for('messaging.view_messages') }}" class="btn btn-secondary mt-3">Back to Messages</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .message-container {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .message-bubble {
+        padding: 10px 15px;
+        border-radius: 8px;
+        max-width: 70%;
+    }
+    
+    .message-bubble.sent {
+        background-color: #007bff;
+        color: white;
+        margin-left: auto;
+    }
+    
+    .message-bubble.received {
+        background-color: white;
+        border: 1px solid #ddd;
+        margin-right: auto;
+    }
+    
+    .card-footer form .input-group {
+        gap: 5px;
+    }
+</style>
+
+<script>
+    // Scroll to bottom of messages on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const messageContainer = document.querySelector('.message-container');
+        if (messageContainer) {
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+    });
+</script>
+{% endblock %}

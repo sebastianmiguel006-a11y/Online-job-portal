@@ -1,0 +1,775 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Job Matches for Your Resume</h1>
+    <p>AI-powered job matching based on your resume's ATS compatibility</p>
+</div>
+
+<div class="matches-container">
+    <div class="resume-summary">
+        <div class="resume-card">
+            <h3>{{ resume.title }}</h3>
+            <div class="resume-stats">
+                <div class="stat-item">
+                    <span class="stat-label">ATS Score:</span>
+                    <span class="stat-value">{{ resume.ats_score or 0 }}%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Skills Found:</span>
+                    <span class="stat-value">{{ resume.parsed_data.skills|length if resume.parsed_data else 0 }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Experience:</span>
+                    <span class="stat-value">{{ resume.parsed_data.experience|length if resume.parsed_data else 0 }} years</span>
+                </div>
+            </div>
+            <a href="{{ url_for('resume.view_resume', resume_id=resume.id) }}" class="btn-secondary">View Resume</a>
+        </div>
+    </div>
+
+    {% if matches %}
+    <div class="matches-header">
+        <h2>Top Job Matches</h2>
+        <p>Jobs ranked by ATS compatibility and skill matching</p>
+    </div>
+
+    <div class="matches-list">
+        {% for match in matches %}
+        <div class="match-card">
+            <div class="match-header">
+                <div class="job-info">
+                    <h2 class="job-title">{{ match.job.title }}</h2>
+                    <p class="company">{{ match.job.company or 'Company' }}</p>
+                    <div class="job-meta">
+                        <span class="meta-item">{{ match.job.location or 'Location' }}</span>
+                        <span class="meta-item">{{ match.job.experience or 'Experience' }}</span>
+                        <span class="meta-item">{{ match.job.salary or 'Salary' }}</span>
+                    </div>
+                </div>
+                <div class="match-scores">
+                    <div class="score-circle" style="--score: {{ match.score }}%">
+                        <span class="score-percent">{{ match.score }}%</span>
+                    </div>
+                    <span class="score-label">Match Score</span>
+                </div>
+            </div>
+
+            <div class="match-analysis">
+                <div class="analysis-section">
+                    <h4>Why This Match?</h4>
+                    <p class="match-reason">{{ match.analysis or 'Strong skill alignment with job requirements' }}</p>
+                </div>
+
+                <div class="skills-breakdown">
+                    <h4>Skill Matching</h4>
+                    <div class="skill-matches">
+                        {% for skill, status in match.skill_matches.items() %}
+                        <span class="skill-match {{ 'matched' if status == 'matched' else 'missing' }}">
+                            {{ skill }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    <div class="skill-legend">
+                        <span class="legend-item matched">[+] Matched Skills</span>
+                        <span class="legend-item missing">[-] Missing Skills</span>
+                    </div>
+                </div>
+
+                {% if match.missing_keywords %}
+                <div class="missing-keywords">
+                    <h4>Suggested Keywords to Add</h4>
+                    <div class="keyword-tags">
+                        {% for keyword in match.missing_keywords %}
+                        <span class="keyword-tag">{{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if match.improvements %}
+                <div class="improvements">
+                    <h4>Improvement Suggestions</h4>
+                    <ul class="improvements-list">
+                        {% for improvement in match.improvements %}
+                        <li>{{ improvement }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="match-actions">
+                <a href="{{ url_for('jobseeker.view_job', job_id=match.job.id) }}" class="btn-primary">View Job Details</a>
+                <a href="{{ url_for('jobseeker.apply_job', job_id=match.job.id) }}" class="btn-success">Apply Now</a>
+                <button onclick="optimizeForJob({{ match.job.id }}, {{ resume.id }})" class="btn-info">Optimize Resume</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-matches">
+        <h3>No Job Matches Found</h3>
+        <p>Your resume may need optimization to match available job postings.</p>
+        <div class="suggestions">
+            <h4>Suggestions to Improve Matches:</h4>
+            <ul>
+                <li>Add more specific skills and keywords</li>
+                <li>Include quantifiable achievements</li>
+                <li>Update your experience section</li>
+                <li>Consider different job titles</li>
+            </ul>
+        </div>
+        <a href="{{ url_for('resume.edit_resume', resume_id=resume.id) }}" class="btn-primary">Edit Resume</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function optimizeForJob(jobId, resumeId) {
+    if (confirm('This will optimize your resume for this specific job. Continue?')) {
+        fetch(`/resume/optimize/${jobId}/${resumeId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Resume optimized successfully! Check your resume builder for the updated version.');
+                location.reload();
+            } else {
+                alert('Error optimizing resume: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error optimizing resume. Please try again.');
+        });
+    }
+}
+</script>
+
+<style>
+.matches-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.page-header h1 {
+    color: #1d2226;
+    font-size: 2.5em;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: #5f6368;
+    font-size: 1.1em;
+}
+
+.resume-summary {
+    margin-bottom: 40px;
+}
+
+.resume-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-left: 4px solid #0077b5;
+}
+
+.resume-card h3 {
+    color: #1d2226;
+    margin: 0 0 16px;
+    font-size: 1.4em;
+}
+
+.resume-stats {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 20px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.9em;
+    color: #5f6368;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #1d2226;
+}
+
+.btn-secondary {
+    background: #f1f3f4;
+    color: #3c4043;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+    background: #e8eaed;
+}
+
+.matches-header {
+    margin-bottom: 24px;
+}
+
+.matches-header h2 {
+    color: #1d2226;
+    font-size: 1.8em;
+    margin-bottom: 4px;
+}
+
+.matches-header p {
+    color: #5f6368;
+}
+
+.matches-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.match-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.match-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px;
+    background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+    color: white;
+}
+
+.job-info h2 {
+    margin: 0 0 8px;
+    font-size: 1.4em;
+}
+
+.job-info p {
+    margin: 0 0 12px;
+    opacity: 0.9;
+}
+
+.job-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+.match-scores {
+    text-align: center;
+}
+
+.score-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: conic-gradient(#4CAF50 0% var(--score), #e0e0e0 var(--score) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+}
+
+.score-percent {
+    color: white;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.score-label {
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+.match-analysis {
+    padding: 24px;
+}
+
+.analysis-section h4 {
+    color: #1d2226;
+    margin: 0 0 8px;
+    font-size: 1.1em;
+}
+
+.match-reason {
+    color: #5f6368;
+    margin: 0 0 20px;
+    line-height: 1.5;
+}
+
+.skills-breakdown h4 {
+    color: #1d2226;
+    margin: 0 0 12px;
+    font-size: 1.1em;
+}
+
+.skill-matches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.skill-match {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.skill-match.matched {
+    background: #e8f5e8;
+    color: #2e7d32;
+}
+
+.skill-match.missing {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.skill-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 0.8em;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.legend-item.matched {
+    color: #2e7d32;
+}
+
+.legend-item.missing {
+    color: #c62828;
+}
+
+.missing-keywords h4,
+.improvements h4 {
+    color: #1d2226;
+    margin: 20px 0 12px;
+    font-size: 1.1em;
+}
+
+.keyword-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.keyword-tag {
+    background: #fff3e0;
+    color: #ef6c00;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.improvements-list {
+    padding-left: 20px;
+    color: #5f6368;
+}
+
+.improvements-list li {
+    margin-bottom: 4px;
+    line-height: 1.4;
+}
+
+.match-actions {
+    padding: 24px;
+    background: #f8f9fa;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-primary {
+    background: #0077b5;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #005885;
+}
+
+.btn-success {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.btn-success:hover {
+    background: #45a049;
+}
+
+.btn-info {
+    background: #2196F3;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-info:hover {
+    background: #1976D2;
+}
+
+.no-matches {
+    text-align: center;
+    background: white;
+    border-radius: 12px;
+    padding: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.no-matches h3 {
+    color: #1d2226;
+    margin-bottom: 12px;
+}
+
+.no-matches p {
+    color: #5f6368;
+    margin-bottom: 24px;
+}
+
+.suggestions {
+    text-align: left;
+    max-width: 400px;
+    margin: 0 auto 24px;
+}
+
+.suggestions h4 {
+    color: #1d2226;
+    margin-bottom: 12px;
+}
+
+.suggestions ul {
+    padding-left: 20px;
+    color: #5f6368;
+}
+
+.suggestions li {
+    margin-bottom: 4px;
+}
+
+@media (max-width: 768px) {
+    .matches-container {
+        padding: 0 16px;
+    }
+
+    .match-header {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .job-meta {
+        justify-content: center;
+    }
+
+    .match-actions {
+        justify-content: center;
+    }
+
+    .resume-stats {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+</style>
+
+{% endblock %}
+}
+
+.match-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #0077b5;
+}
+
+.match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px;
+    border-bottom: 1px solid #f3f2ef;
+    gap: 24px;
+}
+
+.match-job {
+    flex: 1;
+}
+
+.match-job h2 {
+    color: #1d2226;
+    margin: 0 0 8px;
+    font-size: 1.4em;
+    font-weight: 600;
+}
+
+.company {
+    color: #5f6368;
+    margin: 0;
+    font-size: 1em;
+}
+
+.match-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: conic-gradient(
+        #28a745 0% var(--score),
+        #e1e5e9 var(--score) 100%
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.score-circle::after {
+    content: '';
+    position: absolute;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: white;
+}
+
+.score-percent {
+    position: relative;
+    z-index: 1;
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #1d2226;
+}
+
+.score-label {
+    font-size: 0.85em;
+    color: #5f6368;
+    font-weight: 500;
+}
+
+.match-details {
+    padding: 24px;
+}
+
+.job-meta {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f3f2ef;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    color: #5f6368;
+    font-size: 0.95em;
+}
+
+.match-analysis,
+.skills-match,
+.job-description {
+    margin-bottom: 20px;
+}
+
+.match-analysis h4,
+.skills-match h4,
+.job-description h4 {
+    color: #0077b5;
+    font-size: 1.05em;
+    margin: 0 0 12px;
+    font-weight: 600;
+}
+
+.match-analysis p,
+.job-description p {
+    color: #5f6368;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.skills-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.skill-match-item {
+    background: #f8f9fa;
+    padding: 8px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.skill {
+    color: #1d2226;
+    font-weight: 500;
+}
+
+.badge-matched {
+    background: #d4edda;
+    color: #155724;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.75em;
+    font-weight: 600;
+}
+
+.badge-bonus {
+    background: #cce5ff;
+    color: #003d82;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.75em;
+    font-weight: 600;
+}
+
+.job-description p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.match-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f3f2ef;
+}
+
+.btn-primary, .btn-apply {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #005885;
+}
+
+.btn-apply {
+    background: #28a745;
+    color: white;
+}
+
+.btn-apply:hover {
+    background: #218838;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 8px;
+}
+
+.empty-state h3 {
+    color: #1d2226;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #5f6368;
+}
+
+@media (max-width: 768px) {
+    .match-header {
+        flex-direction: column;
+    }
+    
+    .match-score {
+        width: 100%;
+    }
+    
+    .match-actions {
+        flex-direction: column;
+    }
+    
+    .btn-primary, .btn-apply {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,394 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Saved Jobs</h1>
+    <p>{{ total_saved }} job{{ 's' if total_saved != 1 else '' }} saved for you</p>
+</div>
+
+<div class="saved-jobs-container">
+    <div class="saved-jobs-sidebar">
+        <h3>Actions</h3>
+        
+        <a href="{{ url_for('search.search_jobs') }}" class="sidebar-btn">
+            Search Jobs
+        </a>
+        <a href="{{ url_for('search.recommended_jobs') }}" class="sidebar-btn">
+            Recommendations
+        </a>
+        
+        {% if total_saved > 0 %}
+        <div class="saved-info">
+            <p>
+                You have <strong>{{ total_saved }}</strong> saved job{{ 's' if total_saved != 1 else '' }}. 
+                Visit them regularly to apply before the deadline!
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="saved-jobs-main">
+        {% if jobs %}
+        <div class="saved-jobs-list">
+            {% for job in jobs %}
+            <div class="saved-job-card">
+                <div class="job-card-top">
+                    <div class="job-info">
+                        <h2 class="job-title">{{ job.title }}</h2>
+                        <div class="job-meta-info">
+                            <span class="meta-tag">{{ job.location }}</span>
+                            <span class="meta-tag">{{ job.salary }}</span>
+                            <span class="meta-tag">{{ job.experience }} years</span>
+                        </div>
+                    </div>
+                    <button 
+                        class="remove-btn" 
+                        onclick="removeFromSaved({{ job.id }}, this)"
+                        title="Remove from saved"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <p class="job-description">
+                    {{ job.description[:250] }}...
+                </p>
+
+                <div class="saved-date">
+                    Saved on {{ job.saved_at.strftime('%B %d, %Y') }}
+                </div>
+
+                <div class="job-card-actions">
+                    <a href="{{ url_for('jobseeker.view_job', job_id=job.id) }}" class="btn-view">
+                        View Details
+                    </a>
+                    <a href="{{ url_for('jobseeker.apply_job', job_id=job.id) }}" class="btn-apply">
+                        Apply Now
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-saved">
+            <div class="empty-icon">📭</div>
+            <h3>No saved jobs yet</h3>
+            <p>Start exploring job opportunities and save the ones you're interested in!</p>
+            
+            <div class="empty-actions">
+                <a href="{{ url_for('search.search_jobs') }}" class="btn-primary">Search Jobs</a>
+                <a href="{{ url_for('search.recommended_jobs') }}" class="btn-secondary">Get Recommendations</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.saved-jobs-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 32px;
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.saved-jobs-sidebar {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    height: fit-content;
+    position: sticky;
+    top: 80px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.saved-jobs-sidebar h3 {
+    color: #1d2226;
+    font-size: 1.1em;
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.sidebar-btn {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    background: #e3f2fd;
+    color: #0077b5;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-btn:hover {
+    background: #bbdefb;
+    color: #005885;
+}
+
+.saved-info {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e1e5e9;
+}
+
+.saved-info p {
+    color: #5f6368;
+    font-size: 0.9em;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.saved-jobs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.saved-job-card {
+    background: white;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    padding: 24px;
+    transition: all 0.2s;
+}
+
+.saved-job-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #0077b5;
+}
+
+.job-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    gap: 16px;
+}
+
+.job-info {
+    flex: 1;
+}
+
+.job-title {
+    color: #1d2226;
+    margin: 0 0 8px;
+    font-size: 1.3em;
+    font-weight: 600;
+}
+
+.job-meta-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.meta-tag {
+    background: #f8f9fa;
+    color: #5f6368;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.remove-btn {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.remove-btn:hover {
+    background: #ff5252;
+    transform: scale(1.1);
+}
+
+.job-description {
+    color: #5f6368;
+    line-height: 1.5;
+    margin: 12px 0;
+    font-size: 0.95em;
+}
+
+.saved-date {
+    color: #999;
+    font-size: 0.85em;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f3f2ef;
+}
+
+.job-card-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-view, .btn-apply {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+}
+
+.btn-view {
+    background: #e3f2fd;
+    color: #0077b5;
+}
+
+.btn-view:hover {
+    background: #bbdefb;
+    color: #005885;
+}
+
+.btn-apply {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-apply:hover {
+    background: #005885;
+}
+
+.empty-saved {
+    background: white;
+    border-radius: 8px;
+    padding: 80px 40px;
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+}
+
+.empty-saved h3 {
+    color: #1d2226;
+    font-size: 1.5em;
+    margin-bottom: 12px;
+}
+
+.empty-saved p {
+    color: #5f6368;
+    margin-bottom: 32px;
+    font-size: 1em;
+}
+
+.empty-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #005885;
+}
+
+.btn-secondary {
+    background: #e3f2fd;
+    color: #0077b5;
+}
+
+.btn-secondary:hover {
+    background: #bbdefb;
+}
+
+@media (max-width: 1024px) {
+    .saved-jobs-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .saved-jobs-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .job-card-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .remove-btn {
+        align-self: flex-start;
+    }
+    
+    .job-meta-info {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .job-card-actions {
+        flex-direction: column;
+    }
+    
+    .btn-view, .btn-apply {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+function removeFromSaved(jobId, button) {
+    if (confirm('Remove this job from your saved list?')) {
+        fetch(`/job/${jobId}/unsave`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                button.closest('.saved-job-card').remove();
+                
+                // Check if there are any jobs left
+                const jobsList = document.querySelector('.saved-jobs-list');
+                if (jobsList && jobsList.children.length === 0) {
+                    location.reload();
+                }
+            }
+        });
+    }
+}
+</script>
+
+{% endblock %}

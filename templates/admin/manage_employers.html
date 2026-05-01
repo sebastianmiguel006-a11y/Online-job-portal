@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Manage Employers</h1>
+    <p>View and manage employer accounts</p>
+</div>
+
+<div class="admin-nav">
+    <a href="{{ url_for('admin.dashboard') }}" class="nav-btn">← Back to Dashboard</a>
+</div>
+
+<div class="manage-section">
+    {% if employers %}
+        <div class="data-table">
+            <div class="table-header">
+                <span>ID</span>
+                <span>Name</span>
+                <span>Email</span>
+                <span>Actions</span>
+            </div>
+            {% for employer in employers %}
+            <div class="table-row">
+                <span>{{ employer['id'] }}</span>
+                <span>{{ employer['name'] }}</span>
+                <span>{{ employer['email'] }}</span>
+                <span>
+                    <button class="action-btn delete-btn">Delete</button>
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No employers found</h3>
+            <p>There are currently no employer accounts registered.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+

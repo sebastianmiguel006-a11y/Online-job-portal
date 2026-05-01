@@ -1,0 +1,297 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>My Resumes</h1>
+    <p>Manage and create your resumes</p>
+</div>
+
+<div class="resume-container">
+    <div class="resume-actions">
+        <a href="{{ url_for('resume.resume_builder') }}" class="btn-primary-large">
+            <span class="icon">+</span> Create New Resume
+        </a>
+        <a href="{{ url_for('resume.upload_resume') }}" class="btn-secondary-large">
+            <span class="icon">+</span> Upload Official Resume
+        </a>
+    </div>
+
+    {% if resumes %}
+    <div class="resumes-grid">
+        {% for resume in resumes %}
+        <div class="resume-card">
+            <div class="resume-header">
+                <h3 class="resume-title">{{ resume.title }}</h3>
+                {% if resume.ats_score %}
+                <div class="ats-score-badge">
+                    <span class="ats-score">{{ resume.ats_score }}%</span>
+                    <span class="ats-label">ATS Score</span>
+                </div>
+                {% endif %}
+                {% if resume.is_primary %}
+                <span class="badge-primary">Primary</span>
+                {% endif %}
+            </div>
+            
+            <div class="resume-meta">
+                <span class="meta-item">
+                    <strong>Created:</strong> {{ resume.created_at.strftime('%B %d, %Y') }}
+                </span>
+                <span class="meta-item">
+                    <strong>Type:</strong> {{ resume.file_type or 'Builder' }}
+                </span>
+                {% if resume.job_match_score %}
+                <span class="meta-item">
+                    <strong>Best Match:</strong> {{ resume.job_match_score }}%
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="resume-actions">
+                <a href="{{ url_for('resume.view_resume', resume_id=resume.id) }}" class="action-btn view-btn">
+                    👁️ View
+                </a>
+                <a href="{{ url_for('resume.edit_resume', resume_id=resume.id) }}" class="action-btn edit-btn">
+                    ✏️ Edit
+                </a>
+                <a href="{{ url_for('jobseeker.search_jobs') }}" class="action-btn match-btn">
+                    Find Matches
+                </a>
+                <a href="{{ url_for('resume.download_ats_report', resume_id=resume.id) }}" class="action-btn report-btn">
+                    Report
+                </a>
+                {% if not resume.is_primary %}
+                <button class="action-btn primary-btn" onclick="setAsPrimary({{ resume.id }})">
+                    Set as Primary
+                </button>
+                {% endif %}
+                <button class="action-btn delete-btn" onclick="deleteResume({{ resume.id }})">
+                    Delete
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No resumes yet</h3>
+        <p>Create your first resume using the resume builder or upload a PDF.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.resume-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.resume-actions {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.resumes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 24px;
+}
+
+.resume-card {
+    background: white;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    padding: 24px;
+    transition: all 0.2s;
+}
+
+.resume-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #0077b5;
+}
+
+.resume-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.resume-title {
+    font-size: 1.3em;
+    color: #1d2226;
+    margin: 0;
+    font-weight: 600;
+}
+
+.ats-score-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(135deg, #e8f5e8, #f1f8e9);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #c8e6c9;
+}
+
+.ats-score {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #2e7d32;
+}
+
+.ats-score-badge .ats-label {
+    font-size: 0.7em;
+    color: #2e7d32;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-primary {
+    background: #0077b5;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: 600;
+}
+
+.resume-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-size: 0.9em;
+    color: #5f6368;
+}
+
+.meta-item {
+    display: block;
+}
+
+.resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.action-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.view-btn {
+    background: #0077b5;
+    color: white;
+}
+
+.view-btn:hover {
+    background: #005885;
+}
+
+.edit-btn {
+    background: #28a745;
+    color: white;
+}
+
+.edit-btn:hover {
+    background: #218838;
+}
+
+.match-btn {
+    background: #ffc107;
+    color: #333;
+}
+
+.match-btn:hover {
+    background: #ffb300;
+}
+
+.primary-btn {
+    background: #17a2b8;
+    color: white;
+}
+
+.primary-btn:hover {
+    background: #138496;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #c82333;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.empty-state h3 {
+    color: #1d2226;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #5f6368;
+}
+</style>
+
+<script>
+function setAsPrimary(resumeId) {
+    fetch(`/resume/${resumeId}/primary`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    });
+}
+
+function deleteResume(resumeId) {
+    if (confirm('Are you sure you want to delete this resume?')) {
+        fetch(`/resume/${resumeId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        });
+    }
+}
+</script>
+
+{% endblock %}

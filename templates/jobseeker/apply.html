@@ -1,0 +1,409 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="apply-container">
+    <!-- Back Button -->
+    <a href="{{ url_for('jobseeker.view_job', job_id=job.id) }}" class="back-link">
+        ← Back to Job
+    </a>
+
+    <!-- Page Header -->
+    <div class="page-header apply-header">
+        <h1>Apply for {{ job.title }}</h1>
+        <p>Complete your application to show your interest in this position</p>
+    </div>
+
+    <div class="apply-wrapper">
+        <!-- Job Summary -->
+        <div class="apply-sidebar">
+            <div class="job-summary-card">
+                <h2>{{ job.title }}</h2>
+                <p class="company-name">{{ job.company }}</p>
+                
+                <div class="summary-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">📍</span>
+                        <span class="detail-text">{{ job.location }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">💰</span>
+                        <span class="detail-text">{{ job.salary }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📊</span>
+                        <span class="detail-text">{{ job.experience }}+ years experience</span>
+                    </div>
+                </div>
+
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #e8e8e8;">
+
+                <p style="font-size: 13px; color: #666; line-height: 1.6;">
+                    <strong>About This Role:</strong><br>
+                    {{ job.description[:300] }}{% if job.description|length > 300 %}...{% endif %}
+                </p>
+
+                <a href="{{ url_for('jobseeker.view_job', job_id=job.id) }}" class="btn-secondary btn-block" style="margin-top: 16px;">
+                    View Full Details
+                </a>
+            </div>
+        </div>
+
+        <!-- Application Form -->
+        <div class="apply-main">
+            <div class="form-card">
+                <h2>Your Application</h2>
+
+                <form method="POST" class="apply-form">
+                    <!-- Resume Selection -->
+                    <div class="form-group">
+                        <label for="resume_id">
+                            <span class="label-text">Select Resume *</span>
+                            <span class="label-hint">Choose a resume to attach to your application</span>
+                        </label>
+                        <select name="resume_id" id="resume_id" class="form-control" required>
+                            <option value="">-- Select a resume --</option>
+                            {% if user_resumes %}
+                                {% for resume in user_resumes %}
+                                <option value="{{ resume.id }}">
+                                    {{ resume.title }} 
+                                    {% if resume.is_primary %}(Primary){% endif %}
+                                </option>
+                                {% endfor %}
+                            {% else %}
+                            <option value="">No resumes available</option>
+                            {% endif %}
+                        </select>
+                        <small class="form-help">
+                            📋 Don't have a resume? 
+                            <a href="{{ url_for('resume.resume_builder') }}">Create one now</a>
+                        </small>
+                    </div>
+
+                    <!-- Cover Letter -->
+                    <div class="form-group">
+                        <label for="cover_letter">
+                            <span class="label-text">Cover Letter</span>
+                            <span class="label-hint">Tell the employer why you're a great fit (optional)</span>
+                        </label>
+                        <textarea 
+                            name="cover_letter" 
+                            id="cover_letter" 
+                            class="form-control" 
+                            rows="10" 
+                            placeholder="Introduce yourself and explain why you're interested in this position..."
+                            maxlength="2000"
+                        ></textarea>
+                        <small class="form-help">Max 2000 characters</small>
+                    </div>
+
+                    <!-- Contact Confirmation -->
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="contact_confirm" required>
+                            <span>I confirm that the employer can contact me at my registered email and phone number</span>
+                        </label>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary btn-large">
+                            Submit Application
+                        </button>
+                        <a href="{{ url_for('jobseeker.view_job', job_id=job.id) }}" class="btn-secondary btn-large">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tips Section -->
+            <div class="tips-card">
+                <h3>Application Tips</h3>
+                <ul class="tips-list">
+                    <li><strong>Customize your resume:</strong> Make sure it highlights relevant skills for this role</li>
+                    <li><strong>Write a cover letter:</strong> Stand out with a personalized message to the employer</li>
+                    <li><strong>Be complete:</strong> Use your full, professional profile information</li>
+                    <li><strong>Apply early:</strong> Applications reviewed on a rolling basis</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.apply-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.back-link {
+    display: inline-block;
+    color: #0077b5;
+    text-decoration: none;
+    margin-bottom: 24px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.back-link:hover {
+    color: #004182;
+}
+
+.page-header {
+    margin-bottom: 32px;
+}
+
+.apply-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.apply-header p {
+    font-size: 16px;
+    color: #666;
+    margin: 0;
+}
+
+.apply-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+}
+
+/* Job Summary Card */
+.job-summary-card {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    height: fit-content;
+    position: sticky;
+    top: 100px;
+}
+
+.job-summary-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.job-summary-card .company-name {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: block;
+}
+
+.summary-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detail-item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 14px;
+    color: #333;
+}
+
+.detail-icon {
+    font-size: 16px;
+}
+
+/* Form Card */
+.form-card {
+    background: white;
+    border-radius: 8px;
+    padding: 32px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.form-card h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 24px 0;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #e8e8e8;
+}
+
+.apply-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.label-text {
+    font-weight: 600;
+    color: #000;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.label-hint {
+    font-size: 13px;
+    color: #999;
+    font-weight: 400;
+    display: block;
+}
+
+.form-control {
+    padding: 12px 14px;
+    border: 1px solid #d7d7d7;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #0077b5;
+    box-shadow: 0 0 0 3px rgba(0, 119, 181, 0.1);
+}
+
+.form-help {
+    font-size: 13px;
+    color: #999;
+}
+
+.form-help a {
+    color: #0077b5;
+    text-decoration: none;
+}
+
+.form-help a:hover {
+    text-decoration: underline;
+}
+
+.checkbox-group {
+    gap: 4px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    margin-top: 4px;
+    cursor: pointer;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e8e8e8;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 12px 28px;
+    border-radius: 24px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+}
+
+.btn-primary {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #005885;
+    box-shadow: 0 4px 12px rgba(0, 119, 181, 0.2);
+}
+
+.btn-secondary {
+    background: white;
+    color: #0077b5;
+    border: 2px solid #0077b5;
+}
+
+.btn-secondary:hover {
+    background: #f0f8ff;
+}
+
+.btn-large {
+    padding: 14px 32px;
+    font-size: 16px;
+}
+
+.btn-block {
+    width: 100%;
+    text-align: center;
+    display: block;
+}
+
+/* Tips Card */
+.tips-card {
+    background: #f3f6f8;
+    border-radius: 8px;
+    padding: 24px;
+    margin-top: 24px;
+}
+
+.tips-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+    color: #000;
+}
+
+.tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tips-list li {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.5;
+    padding-left: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .apply-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .job-summary-card {
+        position: static;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+    }
+}
+</style>
+
+{% endblock %}

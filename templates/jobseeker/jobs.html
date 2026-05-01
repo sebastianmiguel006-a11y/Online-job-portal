@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Find Jobs</h1>
+    <p>Search for opportunities that match your skills and interests</p>
+</div>
+
+<div class="search-section">
+    <form method="GET" class="search-form">
+        <div class="search-inputs">
+            <div class="search-field">
+                <label for="title">Job Title</label>
+                <input type="text" name="title" id="title" placeholder="e.g. Software Engineer" value="{{ request.args.get('title', '') }}">
+            </div>
+            <div class="search-field">
+                <label for="location">Location</label>
+                <input type="text" name="location" id="location" placeholder="e.g. New York" value="{{ request.args.get('location', '') }}">
+            </div>
+            <div class="search-field">
+                <label for="salary_min">Minimum Salary</label>
+                <input type="number" name="salary_min" id="salary_min" placeholder="e.g. 50000" value="{{ request.args.get('salary_min', '') }}">
+            </div>
+            <div class="search-field">
+                <button type="submit" class="btn-search">Search</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="jobs-section">
+    <div class="jobs-header">
+        <h2>{{ jobs|length }} Jobs Found</h2>
+    </div>
+
+    <div class="jobs-list">
+        {% for job in jobs %}
+        <div class="job-card">
+            <div class="job-header">
+                <h3 class="job-title">{{ job.title }}</h3>
+                <div class="job-meta">
+                    <span class="job-location">{{ job.location }}</span>
+                    <span class="job-salary">${{ job.salary }}</span>
+                </div>
+            </div>
+            <div class="job-description">
+                <p>{{ job.description[:150] }}...</p>
+                <div class="job-details">
+                    <span class="experience">Experience: {{ job.experience }} years</span>
+                </div>
+            </div>
+            <div class="job-actions">
+                <a href="{{ url_for('jobseeker.apply_job', job_id=job.id) }}" class="btn-apply">Apply Now</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not jobs %}
+    <div class="no-jobs">
+        <h3>No jobs found</h3>
+        <p>Try adjusting your search criteria</p>
+    </div>
+    {% endif %}
+</div>
+
+{% if session.user_id and session.user_role == 'jobseeker' %}
+<div class="jobseeker-actions">
+    <a href="{{ url_for('jobseeker.manage_profile') }}" class="action-link">Manage Profile</a>
+    <a href="{{ url_for('jobseeker.my_applications') }}" class="action-link">View Applications</a>
+</div>
+{% endif %}
+
+{% endblock %}

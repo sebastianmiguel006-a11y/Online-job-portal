@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+
+{% block title %}Resume Builder - Create Your Professional Resume{% endblock %}
+
+{% block content %}
+<div class="resume-builder-container">
+    <div class="resume-builder-wrapper">
+        {# LEFT PANEL - FORM #}
+        <div class="builder-panel builder-panel-form">
+            <div class="panel-header">
+                <h2>Resume Builder</h2>
+                <p class="panel-subtitle">Edit your information • Design stays locked • Instant preview</p>
+            </div>
+            {% include 'components/resume_form.html' %}
+        </div>
+
+        {# RIGHT PANEL - LIVE PREVIEW #}
+        <div class="builder-panel builder-panel-preview">
+            <div class="panel-header">
+                <h2>Live Preview</h2>
+                <p class="panel-subtitle">Your professional resume</p>
+            </div>
+            <div id="previewContainer" class="preview-container">
+                {# Resume preview will be rendered here by JavaScript #}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# MODAL FOR PDF PREVIEW #}
+<div id="pdfModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Export as PDF</h3>
+            <button type="button" class="modal-close" onclick="closePdfModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="pdfPreview" style="height: 500px; border: 1px solid #ccc; margin-bottom: 16px;"></div>
+            <div style="text-align: center;">
+                <button type="button" class="btn btn-primary" onclick="downloadPdf()">
+                    Download PDF
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closePdfModal()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# SCRIPTS #}
+<link rel="stylesheet" href="{{ url_for('static', filename='resume_template.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='resume_form.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='resume_builder.css') }}">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    // Initialize resume data from server or empty template
+    let resumeData = {
+        contact_info: {
+            full_name: '{{ current_user.name if current_user else '' }}',
+            email: '{{ current_user.email if current_user else '' }}',
+            phone: '',
+            location: '',
+            linkedin: '',
+            website: ''
+        },
+        professional_summary: '',
+        skills: [],
+        experience: [],
+        education: [],
+        certifications: [],
+        projects: [],
+        template_type: 'modern'
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeResumeBuilder();
+    });
+</script>
+<script src="{{ url_for('static', filename='resume_builder.js') }}"></script>
+{% endblock %}

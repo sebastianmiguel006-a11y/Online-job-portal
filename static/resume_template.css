@@ -1,0 +1,325 @@
+/* 
+   FIXED RESUME TEMPLATE STYLES - DESIGN LOCKED
+   Users cannot modify layout, spacing, fonts, or colors.
+   Only content fields are editable.
+*/
+
+:root {
+    --color-primary: #1a1a1a;
+    --color-secondary: #4a4a4a;
+    --color-accent: #0066cc;
+    --color-light: #f5f5f5;
+    --color-border: #e0e0e0;
+    --font-family-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-family-serif: Georgia, serif;
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+}
+
+/* PAGE AND BASE STYLES */
+.resume-template {
+    width: 8.5in;
+    height: 11in;
+    margin: 0 auto;
+    padding: var(--spacing-lg);
+    background: white;
+    color: var(--color-primary);
+    font-family: var(--font-family-sans);
+    font-size: 11px;
+    line-height: 1.4;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    page-break-after: always;
+    overflow: hidden;
+}
+
+.resume-template + .resume-template {
+    margin-top: var(--spacing-xl);
+}
+
+/* HEADER / CONTACT INFO - FIXED POSITION AND STYLING */
+.resume-header {
+    padding-bottom: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    border-bottom: 2px solid var(--color-primary);
+    text-align: center;
+    background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+}
+
+.resume-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-primary);
+    letter-spacing: 0.5px;
+    margin: 0 0 var(--spacing-sm) 0;
+}
+
+.resume-contact-line {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    font-size: 10px;
+    color: var(--color-secondary);
+}
+
+.resume-contact-item {
+    display: inline;
+}
+
+.resume-contact-item::after {
+    content: " •";
+    margin-left: var(--spacing-md);
+}
+
+.resume-contact-item:last-child::after {
+    content: "";
+    margin-left: 0;
+}
+
+/* SECTION LAYOUT - FIXED STRUCTURE */
+.resume-section {
+    margin-bottom: var(--spacing-lg);
+    page-break-inside: avoid;
+}
+
+.resume-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-accent);
+    display: block;
+}
+
+/* PROFESSIONAL SUMMARY */
+.resume-summary {
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--color-secondary);
+    text-align: justify;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* EXPERIENCE AND EDUCATION ENTRIES - LOCKED LAYOUT */
+.resume-entry {
+    margin-bottom: var(--spacing-lg);
+    page-break-inside: avoid;
+}
+
+.entry-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xs);
+    align-items: baseline;
+}
+
+.entry-title {
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--color-primary);
+}
+
+.entry-subtitle {
+    font-style: italic;
+    font-size: 10px;
+    color: var(--color-accent);
+}
+
+.entry-date {
+    font-size: 10px;
+    color: var(--color-secondary);
+    white-space: nowrap;
+}
+
+.entry-location {
+    font-size: 10px;
+    color: var(--color-secondary);
+    font-style: italic;
+}
+
+.entry-description {
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--color-secondary);
+    margin-top: var(--spacing-sm);
+    text-align: justify;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* SKILLS - FIXED LAYOUT */
+.resume-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.skill-badge {
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: 3px;
+    font-size: 10px;
+    color: var(--color-primary);
+    white-space: nowrap;
+    display: inline-block;
+}
+
+/* EDUCATION - FIXED GRID */
+.education-entry {
+    margin-bottom: var(--spacing-md);
+    page-break-inside: avoid;
+}
+
+.degree-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xs);
+}
+
+.degree-name {
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--color-primary);
+}
+
+.graduation-date {
+    font-size: 10px;
+    color: var(--color-secondary);
+    white-space: nowrap;
+}
+
+.institution-name {
+    font-size: 10px;
+    color: var(--color-secondary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.education-details {
+    font-size: 10px;
+    color: var(--color-secondary);
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+/* CERTIFICATIONS - FIXED LAYOUT */
+.certification-entry {
+    margin-bottom: var(--spacing-md);
+    page-break-inside: avoid;
+}
+
+.certification-title {
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--color-primary);
+}
+
+.certification-meta {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xs);
+}
+
+.certification-issuer {
+    font-size: 10px;
+    color: var(--color-secondary);
+}
+
+.certification-date {
+    font-size: 10px;
+    color: var(--color-secondary);
+    white-space: nowrap;
+}
+
+/* PROJECTS - FIXED LAYOUT */
+.project-entry {
+    margin-bottom: var(--spacing-lg);
+    page-break-inside: avoid;
+}
+
+.project-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xs);
+    align-items: baseline;
+}
+
+.project-name {
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--color-primary);
+}
+
+.project-tech {
+    font-size: 9px;
+    background-color: var(--color-light);
+    color: var(--color-secondary);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.project-description {
+    font-size: 10px;
+    color: var(--color-secondary);
+    margin-top: var(--spacing-sm);
+    line-height: 1.5;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* PAGE BREAK LOGIC */
+@media print {
+    .resume-template {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+/* EMPTY STATE / PLACEHOLDER STYLING */
+.resume-empty-placeholder {
+    color: #cccccc;
+    font-style: italic;
+}
+
+/* UTILITY CLASSES */
+.text-muted {
+    color: var(--color-secondary);
+}
+
+.text-small {
+    font-size: 9px;
+}
+
+.text-accent {
+    color: var(--color-accent);
+}
+
+.no-print {
+    display: none !important;
+}
+
+/* RESPONSIVE ADJUSTMENTS */
+@media (max-width: 1024px) {
+    .resume-template {
+        width: 100%;
+        max-width: 8.5in;
+        margin: 0 auto;
+    }
+}

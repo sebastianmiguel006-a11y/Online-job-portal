@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Post a Job</h1>
+    <p>Find the perfect candidate for your team</p>
+</div>
+
+<div class="post-job-section">
+    <div class="post-job-card">
+        <div class="card-header">
+            <h2>Job Details</h2>
+            <p>Fill in the information below to create your job posting</p>
+        </div>
+
+        <form method="POST" class="post-job-form">
+            <div class="form-group">
+                <label for="title">Job Title</label>
+                <input type="text" name="title" id="title" placeholder="e.g. Senior Software Engineer" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Job Description</label>
+                <textarea name="description" id="description" rows="6" placeholder="Describe the role, responsibilities, and requirements..." required></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="salary">Salary ($)</label>
+                    <input type="number" name="salary" id="salary" placeholder="50000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" name="location" id="location" placeholder="e.g. New York, NY" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="experience">Experience Required (years)</label>
+                <input type="number" name="experience" id="experience" placeholder="3" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary-large">Post Job</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

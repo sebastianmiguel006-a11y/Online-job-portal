@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Welcome to your professional community</h1>
+        <p class="hero-subtitle">Find your next career opportunity. Connect with professionals. Build your network.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('auth.signup') }}" class="btn-primary-large">Join now</a>
+            <a href="{{ url_for('jobseeker.search_jobs') }}" class="btn-secondary-large">Find jobs</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <img src="https://static.licdn.com/sc/h/55k1z8997gh8dwtihm11aajyq" alt="Professional networking" class="hero-illustration">
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats">
+    <div class="stats-container">
+        <div class="stat">
+            <span class="stat-number">2,000+</span>
+            <span class="stat-label">Job Seekers</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">500+</span>
+            <span class="stat-label">Employers</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">1,000+</span>
+            <span class="stat-label">Jobs Posted</span>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features">
+    <div class="features-container">
+        <div class="feature">
+            <div class="feature-icon">Work</div>
+            <h3>Find the right job</h3>
+            <p>Search millions of jobs to find the one that's right for you.</p>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">🤝</div>
+            <h3>Connect with professionals</h3>
+            <p>Build your network and connect with people who can help you grow.</p>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">📈</div>
+            <h3>Learn and grow</h3>
+            <p>Access learning content and develop new skills for your career.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta">
+    <div class="cta-content">
+        <h2>Start your career journey today</h2>
+        <p>Join our professional community and discover new opportunities</p>
+        <a href="{{ url_for('auth.signup') }}" class="btn-primary-large">Get started</a>
+    </div>
+</section>
+
+{% endblock %}

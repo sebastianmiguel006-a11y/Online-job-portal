@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Messages</h1>
+    
+    {% if conversations %}
+        <div class="row">
+            <div class="col-md-4">
+                <div class="list-group">
+                    {% for user_id, conv in conversations.items() %}
+                        <a href="{{ url_for('messaging.view_conversation', user_id=user_id) }}" 
+                           class="list-group-item list-group-item-action">
+                            <h6 class="mb-1">{{ conv['user']['name'] }}</h6>
+                            <p class="mb-0 text-muted">
+                                {% if conv['messages'] %}
+                                    {{ conv['messages'][0]['content'][:50] }}...
+                                {% endif %}
+                            </p>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="alert alert-info">
+                    Select a conversation from the list to view messages
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No messages yet. Start a conversation!
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .container {
+        max-width: 1000px;
+    }
+    
+    .list-group-item:hover {
+        background-color: #f9f9f9;
+    }
+    
+    .list-group-item.active {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+</style>
+{% endblock %}

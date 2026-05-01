@@ -1,0 +1,470 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>{{ resume.title }}</h1>
+    <p>Last updated: {{ resume.updated_at.strftime('%B %d, %Y') }}</p>
+</div>
+
+<div class="view-container">
+    <div class="resume-actions">
+        <a href="{{ url_for('resume.edit_resume', resume_id=resume.id) }}" class="btn-primary">✏️ Edit Resume</a>
+        <a href="{{ url_for('resume.match_resume_to_jobs', resume_id=resume.id) }}" class="btn-success">Find Job Matches</a>
+        <a href="{{ url_for('resume.download_ats_report', resume_id=resume.id) }}" class="btn-info">Download ATS Report</a>
+        <a href="{{ url_for('resume.resume_list') }}" class="btn-secondary">Back to Resumes</a>
+    </div>
+
+    <!-- ATS Score Display -->
+    {% if resume.ats_score %}
+    <div class="ats-overview">
+        <div class="ats-score-card">
+            <h3>ATS Compatibility Score</h3>
+            <div class="score-display">
+                <div class="score-circle" style="--score: {{ resume.ats_score }}%">
+                    <span class="score-number">{{ resume.ats_score }}</span>
+                    <span class="score-percent">%</span>
+                </div>
+                <div class="score-info">
+                    <p class="score-label">Overall ATS Score</p>
+                    <p class="score-description">
+                        {% if resume.ats_score >= 80 %}Excellent - High chance of passing ATS filters
+                        {% elif resume.ats_score >= 60 %}Good - Moderate chance with some improvements
+                        {% else %}Needs improvement - May be filtered out by ATS systems{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="resume-display">
+        {% if parsed %}
+        <div class="resume-header">
+            <h1>{{ parsed.name }}</h1>
+            <div class="contact-info">
+                {% if parsed.email %}
+                <span>✉️ {{ parsed.email }}</span>
+                {% endif %}
+                {% if parsed.phone %}
+                <span>📱 {{ parsed.phone }}</span>
+                {% endif %}
+                {% if parsed.location %}
+                <span>{{ parsed.location }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if parsed.summary %}
+        <section class="resume-section">
+            <h2>Professional Summary</h2>
+            <p>{{ parsed.summary }}</p>
+        </section>
+        {% endif %}
+
+        {% if parsed.experience %}
+        <section class="resume-section">
+            <h2>Work Experience</h2>
+            {% for exp in parsed.experience %}
+            <div class="experience-entry">
+                <div class="entry-header">
+                    <h3>{{ exp.title }}</h3>
+                    <span class="company">{{ exp.company }}</span>
+                </div>
+                {% if exp.start or exp.end %}
+                <div class="entry-date">
+                    {{ exp.start }} {% if exp.start and exp.end %}—{% endif %} {{ exp.end }}
+                </div>
+                {% endif %}
+                {% if exp.description %}
+                <p>{{ exp.description }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if parsed.education %}
+        <section class="resume-section">
+            <h2>Education</h2>
+            {% for edu in parsed.education %}
+            <div class="education-entry">
+                <div class="entry-header">
+                    <h3>{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</h3>
+                    <span class="school">{{ edu.school }}</span>
+                </div>
+                {% if edu.year %}
+                <div class="entry-date">{{ edu.year }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if parsed.skills %}
+        <section class="resume-section">
+            <h2>Skills</h2>
+            <div class="skills-grid">
+                {% for skill in parsed.skills %}
+                <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if parsed.certifications %}
+        <section class="resume-section">
+            <h2>🏆 Certifications</h2>
+            <div class="certifications-list">
+                {% for cert in parsed.certifications %}
+                <div class="certification-item">
+                    <h4>{{ cert.name }}</h4>
+                    {% if cert.issuer %}
+                    <p class="cert-issuer">{{ cert.issuer }}</p>
+                    {% endif %}
+                    {% if cert.date %}
+                    <p class="cert-date">{{ cert.date }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- AI Suggestions Section -->
+        {% if resume.ai_suggestions %}
+        <section class="resume-section ai-suggestions">
+            <h2>🤖 AI Optimization Suggestions</h2>
+            <div class="suggestions-content">
+                {{ resume.ai_suggestions|safe }}
+            </div>
+        </section>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <p>This resume doesn't have parsed information. Please re-upload or edit it.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.view-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.resume-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+
+.btn-primary, .btn-success, .btn-secondary {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #005885;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #218838;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.resume-display {
+    background: white;
+    border-radius: 8px;
+    padding: 40px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.resume-header {
+    margin-bottom: 40px;
+    border-bottom: 2px solid #0077b5;
+    padding-bottom: 24px;
+}
+
+.resume-header h1 {
+    color: #1d2226;
+    font-size: 2.5em;
+    margin: 0 0 12px;
+    font-weight: 400;
+}
+
+.contact-info {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 0.95em;
+    color: #5f6368;
+}
+
+.resume-section {
+    margin-bottom: 32px;
+}
+
+.resume-section h2 {
+    color: #0077b5;
+    font-size: 1.5em;
+    border-bottom: 1px solid #e1e5e9;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.resume-section p {
+    color: #5f6368;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.experience-entry,
+.education-entry {
+    margin-bottom: 20px;
+}
+
+.entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.entry-header h3 {
+    color: #1d2226;
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+.company, .school {
+    color: #0077b5;
+    font-weight: 500;
+}
+
+.entry-date {
+    color: #5f6368;
+    font-size: 0.9em;
+    margin-bottom: 8px;
+}
+
+.experience-entry p {
+    margin-top: 8px;
+}
+
+.skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill-tag {
+    background: #e3f2fd;
+    color: #0077b5;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #5f6368;
+}
+
+.ats-overview {
+    margin-bottom: 32px;
+}
+
+.ats-score-card {
+    background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+    border: 1px solid #bbdefb;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+}
+
+.ats-score-card h3 {
+    margin: 0 0 20px 0;
+    color: #0077b5;
+    font-size: 1.3em;
+}
+
+.score-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+}
+
+.score-circle {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(
+        #0077b5 0deg,
+        #0077b5 calc(var(--score) * 3.6deg),
+        #e0e0e0 calc(var(--score) * 3.6deg),
+        #e0e0e0 360deg
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.score-number {
+    font-size: 2em;
+    font-weight: bold;
+    color: #0077b5;
+}
+
+.score-percent {
+    font-size: 1.2em;
+    color: #0077b5;
+    font-weight: bold;
+}
+
+.score-info {
+    text-align: left;
+    max-width: 300px;
+}
+
+.score-label {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #1d2226;
+    margin-bottom: 8px;
+}
+
+.score-description {
+    color: #5f6368;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.certifications-list {
+    display: grid;
+    gap: 16px;
+}
+
+.certification-item {
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid #0077b5;
+}
+
+.certification-item h4 {
+    margin: 0 0 8px 0;
+    color: #1d2226;
+}
+
+.cert-issuer {
+    color: #5f6368;
+    margin: 4px 0;
+    font-weight: 500;
+}
+
+.cert-date {
+    color: #5f6368;
+    margin: 4px 0;
+    font-size: 0.9em;
+}
+
+.ai-suggestions {
+    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+    border: 1px solid #f39c12;
+    border-radius: 8px;
+}
+
+.ai-suggestions h2 {
+    color: #8b4513;
+}
+
+.suggestions-content {
+    background: white;
+    padding: 16px;
+    border-radius: 6px;
+    line-height: 1.6;
+}
+
+.suggestions-content ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.suggestions-content li {
+    margin-bottom: 8px;
+}
+
+/* Print styles */
+@media print {
+    .page-header,
+    .resume-actions,
+    body header {
+        display: none;
+    }
+    
+    .resume-display {
+        box-shadow: none;
+        padding: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .resume-display {
+        padding: 24px;
+    }
+    
+    .resume-header h1 {
+        font-size: 1.8em;
+    }
+    
+    .contact-info {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .entry-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+
+{% endblock %}

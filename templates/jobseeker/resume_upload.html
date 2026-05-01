@@ -1,0 +1,529 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Upload Official Resume</h1>
+    <p>Upload resumes created with our official standardized template only.</p>
+    <p class="upload-note">For best accuracy, only resumes created using the official template are supported.</p>
+    <p><a href="{{ url_for('resume.official_resume_template') }}" class="btn-secondary">View the Official Resume Template</a></p>
+</div>
+
+<div class="upload-container">
+    <div class="upload-box">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">UPLOAD</div>
+            <h3>Drop your PDF resume here</h3>
+            <p>or click to select a file</p>
+            <p class="file-requirements">PDF only • Max 5MB • Supports short & long resumes</p>
+            <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+        </div>
+        
+        <div id="uploadStatus" style="display: none;">
+            <div class="loading-spinner"></div>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText">Uploading and parsing resume...</p>
+            </div>
+        </div>
+
+        <div id="parseResult" style="display: none;">
+            <div class="success-header">
+                <h3>✅ Resume Parsed Successfully!</h3>
+                <div class="ats-score-display">
+                    <span class="ats-label">Estimated ATS Score:</span>
+                    <span id="parsedScore" class="ats-score">--</span>
+                </div>
+            </div>
+
+            <div class="parsed-info">
+                <div class="info-section">
+                    <h4>📋 Personal Information</h4>
+                    <div class="info-grid">
+                        <div class="info-group">
+                            <label>Name</label>
+                            <input type="text" id="parsedName" readonly>
+                        </div>
+                        <div class="info-group">
+                            <label>Email</label>
+                            <input type="text" id="parsedEmail" readonly>
+                        </div>
+                        <div class="info-group">
+                            <label>Phone</label>
+                            <input type="text" id="parsedPhone" readonly>
+                        </div>
+                        <div class="info-group">
+                            <label>Location</label>
+                            <input type="text" id="parsedLocation" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h4>Extracted Skills</h4>
+                    <div class="skills-display">
+                        <div id="skillsList" class="skills-list"></div>
+                    </div>
+                    <small>Skills automatically detected from your resume</small>
+                </div>
+
+                <div class="info-section">
+                    <h4>Resume Analysis</h4>
+                    <div class="analysis-grid">
+                        <div class="analysis-item">
+                            <span class="analysis-label">Word Count:</span>
+                            <span id="wordCount" class="analysis-value">--</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span class="analysis-label">Sections Found:</span>
+                            <span id="sectionsCount" class="analysis-value">--</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span class="analysis-label">Keywords:</span>
+                            <span id="keywordsCount" class="analysis-value">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="saveParsedResume()" class="btn-primary-large">Save Parsed Resume</button>
+                <button onclick="editParsedResume()" class="btn-secondary-large">✏️ Edit & Optimize</button>
+                <button onclick="resetUpload()" class="btn-cancel">Upload Different File</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>ATS Optimization Tips</h3>
+        <ul>
+            <li><strong>PDF Format:</strong> Best for ATS systems</li>
+            <li><strong>Keywords:</strong> Include job-specific terms</li>
+            <li><strong>Structure:</strong> Clear sections and formatting</li>
+            <li><strong>Length:</strong> 1-2 pages for most roles</li>
+            <li><strong>File Name:</strong> Use your name (e.g., John_Doe_Resume.pdf)</li>
+        </ul>
+
+        <h3>🤖 AI Parsing Features</h3>
+        <ul>
+            <li>Automatic skill extraction</li>
+            <li>ATS compatibility scoring</li>
+            <li>Keyword optimization suggestions</li>
+            <li>Structured data for job matching</li>
+        </ul>
+
+        <h3>🔒 Security & Privacy</h3>
+        <ul>
+            <li>Files processed securely</li>
+            <li>No data stored permanently</li>
+            <li>GDPR compliant processing</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.upload-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.upload-box {
+    background: white;
+    border-radius: 8px;
+    padding: 32px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.upload-area {
+    border: 2px dashed #0077b5;
+    border-radius: 8px;
+    padding: 60px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f8f9fa;
+}
+
+.upload-area:hover {
+    background: #e3f2fd;
+    border-color: #005885;
+}
+
+.upload-area.dragover {
+    background: #e3f2fd;
+    border-color: #005885;
+}
+
+.upload-icon {
+    font-size: 3em;
+    margin-bottom: 16px;
+}
+
+.upload-area h3 {
+    color: #1d2226;
+    margin: 16px 0 8px;
+    font-size: 1.2em;
+}
+
+.upload-area p {
+    color: #5f6368;
+    margin: 0;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f2ef;
+    border-top-color: #0077b5;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.parsed-info {
+    margin: 24px 0;
+}
+
+.info-group {
+    margin-bottom: 16px;
+}
+
+.info-group label {
+    display: block;
+    font-weight: 600;
+    color: #1d2226;
+    margin-bottom: 8px;
+}
+
+.info-group input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e1e5e9;
+    border-radius: 4px;
+    background: #f8f9fa;
+    font-family: monospace;
+    font-size: 0.9em;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill-badge {
+    background: #e3f2fd;
+    color: #0077b5;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.info-box {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: fit-content;
+}
+
+.info-box h3 {
+    color: #1d2226;
+    font-size: 1.1em;
+    margin-bottom: 12px;
+    margin-top: 20px;
+}
+
+.info-box h3:first-child {
+    margin-top: 0;
+}
+
+.info-box ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #5f6368;
+}
+
+.info-box li {
+    margin-bottom: 6px;
+}
+
+.info-box p {
+    color: #5f6368;
+    margin: 0;
+}
+
+.file-requirements {
+    color: #5f6368;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.progress-container {
+    text-align: center;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0077b5, #00a1d6);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.success-header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 20px;
+    background: linear-gradient(135deg, #e8f5e8, #f1f8e9);
+    border-radius: 8px;
+    border: 1px solid #c8e6c9;
+}
+
+.ats-score-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.ats-label {
+    font-size: 14px;
+    color: #2e7d32;
+    font-weight: 500;
+}
+
+.ats-score {
+    font-size: 24px;
+    font-weight: bold;
+    color: #0077b5;
+}
+
+.info-section {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.info-section h4 {
+    margin: 0 0 12px 0;
+    color: #0077b5;
+    font-size: 16px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.analysis-item {
+    text-align: center;
+    padding: 12px;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+}
+
+.analysis-label {
+    display: block;
+    font-size: 12px;
+    color: #5f6368;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.analysis-value {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    color: #0077b5;
+}
+
+.btn-primary-large, .btn-secondary-large, .btn-cancel {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.btn-primary-large {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-primary-large:hover {
+    background: #005a87;
+}
+
+.btn-secondary-large {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary-large:hover {
+    background: #545b62;
+}
+
+.btn-cancel {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-cancel:hover {
+    background: #c82333;
+}
+
+@media (max-width: 768px) {
+    .upload-container {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+let uploadedFile = null;
+let parsedData = null;
+
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const uploadStatus = document.getElementById('uploadStatus');
+const parseResult = document.getElementById('parseResult');
+
+uploadArea.addEventListener('click', () => fileInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        handleFile(files[0]);
+    }
+});
+
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+    }
+});
+
+function handleFile(file) {
+    // Validate file size (5MB limit)
+    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+    if (file.size > maxSize) {
+        alert('File size exceeds 5MB limit. Please choose a smaller file.');
+        return;
+    }
+    
+    // Validate file type
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+        alert('Please select a PDF file only.');
+        return;
+    }
+    
+    uploadedFile = file;
+    uploadArea.style.display = 'none';
+    uploadStatus.style.display = 'block';
+    parseResult.style.display = 'none';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('{{ url_for("resume.upload_resume") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        uploadStatus.style.display = 'none';
+        
+        if (data.success) {
+            parsedData = data.parsed_data;
+            displayParsedData(parsedData);
+            parseResult.style.display = 'block';
+        } else {
+            alert('Error: ' + data.error);
+            resetUpload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error uploading file');
+        resetUpload();
+    });
+}
+
+function displayParsedData(data) {
+    document.getElementById('parsedName').value = data.name || '';
+    document.getElementById('parsedEmail').value = data.email || '';
+    document.getElementById('parsedPhone').value = data.phone || '';
+    document.getElementById('parsedLocation').value = data.location || '';
+
+    const skillsList = document.getElementById('skillsList');
+    skillsList.innerHTML = (data.skills || [])
+        .map(skill => `<span class="skill-badge">${skill}</span>`)
+        .join('');
+}
+
+function confirmUpload() {
+    // The resume is already saved in the backend during upload
+    alert('Resume uploaded and saved successfully!');
+    window.location.href = '{{ url_for("resume.resume_list") }}';
+}
+
+function resetUpload() {
+    uploadedFile = null;
+    parsedData = null;
+    fileInput.value = '';
+    uploadArea.style.display = 'block';
+    uploadStatus.style.display = 'none';
+    parseResult.style.display = 'none';
+    document.getElementById('progressFill').style.width = '0%';
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,586 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="job-detail-container">
+    <div class="job-detail-wrapper">
+        <!-- Back Button -->
+        <a href="{{ url_for('search.search_jobs') }}" class="back-link">
+            ← Back to Search
+        </a>
+
+        <!-- Main Job Content -->
+        <div class="job-detail-main">
+            <!-- Job Header -->
+            <div class="job-detail-header">
+                <div class="job-title-block">
+                    <h1>{{ job.title }}</h1>
+                    <div class="job-meta-row">
+                        <span class="company-name">{{ job.company }}</span>
+                        <span class="job-type-badge">{{ job.job_type or 'Full-time' }}</span>
+                    </div>
+                </div>
+                <button 
+                    class="save-job-btn-large {% if job.is_saved %}saved{% endif %}" 
+                    onclick="toggleSaveJob({{ job.id }}, this)"
+                    title="{% if job.is_saved %}Unsave{% else %}Save{% endif %} this job"
+                >
+                    <span class="star-icon">{% if job.is_saved %}*{% else %}o{% endif %}</span>
+                    <span class="save-text">{% if job.is_saved %}Saved{% else %}Save Job{% endif %}</span>
+                </button>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="job-quick-info">
+                <div class="info-item">
+                    <span class="info-label">Location</span>
+                    <span class="info-value">{{ job.location }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Salary</span>
+                    <span class="info-value">{{ job.salary }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Experience</span>
+                    <span class="info-value">{{ job.experience }}+ years</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posted</span>
+                    <span class="info-value">{{ job.created_at or 'Recently' }}</span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="job-section">
+                <h2>Job Description</h2>
+                <p class="job-description-text">{{ job.description }}</p>
+            </div>
+
+            <!-- Requirements -->
+            <div class="job-section">
+                <h2>Requirements</h2>
+                <ul class="requirements-list">
+                    {% if job.requirements %}
+                        {% set req_list = job.requirements.split(',') if job.requirements is string else job.requirements %}
+                        {% for req in req_list %}
+                        <li>{{ req.strip() }}</li>
+                        {% endfor %}
+                    {% else %}
+                    <li>Professional experience in relevant field</li>
+                    <li>Strong communication skills</li>
+                    <li>Ability to work in a team environment</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Benefits -->
+            <div class="job-section">
+                <h2>Benefits</h2>
+                <div class="benefits-grid">
+                    {% if job.benefits %}
+                        {% set benefits_list = job.benefits.split(',') if job.benefits is string else job.benefits %}
+                        {% for benefit in benefits_list %}
+                        <div class="benefit-item">
+                            <span class="benefit-icon">[+]</span>
+                            <span>{{ benefit.strip() }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <span>Competitive Salary</span>
+                    </div>
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <span>Health Insurance</span>
+                    </div>
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <span>Professional Development</span>
+                    </div>
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <span>Flexible Work Environment</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="job-actions-section">
+                <a href="{{ url_for('jobseeker.apply_job', job_id=job.id) }}" class="btn-primary btn-large">
+                    Apply Now
+                </a>
+                <a href="{{ url_for('resume.match_resume_to_job', job_id=job.id) }}" class="btn-info btn-large">
+                    🎯 Check Resume Match
+                </a>
+                <button 
+                    class="btn-secondary btn-large" 
+                    onclick="toggleSaveJob({{ job.id }}, this)"
+                >
+                    Save for Later
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="job-detail-sidebar">
+            <!-- Company Card -->
+            <div class="sidebar-card company-card">
+                <h3>About Company</h3>
+                <p>{{ job.company }}</p>
+                <a href="#" class="btn-secondary btn-block">View Company</a>
+            </div>
+
+            <!-- Share -->
+            <div class="sidebar-card">
+                <h3>Share Job</h3>
+                <div class="share-buttons">
+                    <button class="share-btn" title="Share on LinkedIn">in</button>
+                    <button class="share-btn" title="Share on Twitter">𝕏</button>
+                    <button class="share-btn" onclick="copyToClipboard()" title="Copy Link">🔗</button>
+                </div>
+            </div>
+
+            <!-- Similar Jobs -->
+            <div class="sidebar-card">
+                <h3>Similar Jobs</h3>
+                <p class="text-muted">Similar positions in {{ job.location }}</p>
+                <a href="{{ url_for('search.search_jobs', keyword=job.title) }}" class="btn-secondary btn-block">
+                    Find Similar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.job-detail-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.job-detail-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 32px;
+}
+
+.back-link {
+    display: inline-block;
+    color: #0077b5;
+    text-decoration: none;
+    margin-bottom: 24px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.back-link:hover {
+    color: #004182;
+}
+
+/* Main Content */
+.job-detail-main {
+    background: white;
+    border-radius: 8px;
+    padding: 32px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.job-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.job-title-block {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.job-title-block h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+    margin: 0 0 12px 0;
+    text-align: left;
+    word-spacing: 999px;
+    max-width: 600px;
+}
+
+.job-meta-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.company-name {
+    font-size: 16px;
+    color: #666;
+    font-weight: 500;
+    text-align: left;
+}
+
+.job-type-badge {
+    background: #e7f3ff;
+    color: #0077b5;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.save-job-btn-large {
+    background: none;
+    border: 2px solid #0077b5;
+    color: #0077b5;
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    text-align: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+    text-align: center;
+}
+
+.save-job-btn-large:hover {
+    background: #f0f8ff;
+}
+
+.save-job-btn-large.saved {
+    background: #ffd700;
+    border-color: #ffd700;
+    color: #333;
+}
+
+/* Quick Info */
+.job-quick-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+    padding: 20px;
+    background: #f3f6f8;
+    border-radius: 8px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.info-label {
+    font-size: 13px;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+.info-value {
+    font-size: 16px;
+    color: #000;
+    font-weight: 500;
+    text-align: left;
+}
+
+/* Sections */
+.job-section {
+    margin-bottom: 40px;
+}
+
+.job-section h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e8e8e8;
+    text-align: left;
+}
+
+.job-description-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #333;
+    white-space: pre-wrap;
+    text-align: left;
+}
+
+.requirements-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.requirements-list li {
+    padding: 12px 0;
+    padding-left: 24px;
+    position: relative;
+    color: #333;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: top;
+}
+
+.requirements-list li::before {
+    content: "[+]";
+    position: absolute;
+    left: 0;
+    color: #0077b5;
+    font-weight: bold;
+}
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.benefit-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 6px;
+}
+
+.benefit-icon {
+    color: #0077b5;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-top: 2px;
+    text-align: center;
+}
+
+.benefit-item span:last-child {
+    font-size: 14px;
+    color: #333;
+    text-align: left;
+}
+
+/* Action Buttons */
+.job-actions-section {
+    display: flex;
+    gap: 12px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid #e8e8e8;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.job-actions-section .btn-large,
+.job-actions-section button {
+    min-width: 170px;
+}
+
+.btn-large {
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 24px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.btn-primary {
+    background: #0077b5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #005885;
+    box-shadow: 0 4px 12px rgba(0, 119, 181, 0.2);
+}
+
+.btn-secondary {
+    background: white;
+    color: #0077b5;
+    border: 2px solid #0077b5;
+}
+
+.btn-secondary:hover {
+    background: #f0f8ff;
+}
+
+.btn-info {
+    background: #2196F3;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #1976D2;
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+}
+
+/* Sidebar */
+.job-detail-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.sidebar-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #000;
+    margin: 0 0 16px 0;
+    text-align: left;
+}
+
+.sidebar-card p {
+    margin: 0 0 16px 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.company-card {
+    border-left: 4px solid #0077b5;
+}
+
+.share-buttons {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.share-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #e8e8e8;
+    border-radius: 4px;
+    background: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.share-btn:hover {
+    background: #f3f6f8;
+    border-color: #0077b5;
+}
+
+.btn-block {
+    width: 100%;
+    text-align: center;
+    display: block;
+}
+
+.text-muted {
+    color: #999;
+    font-size: 13px;
+    text-align: left;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .job-detail-wrapper {
+        grid-template-columns: 1fr;
+    }
+    
+    .job-detail-main {
+        padding: 20px;
+    }
+    
+    .job-quick-info {
+        grid-template-columns: 1fr;
+        text-align: left;
+    }
+    
+    .job-detail-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    
+    .job-actions-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn-large {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+function toggleSaveJob(jobId, element) {
+    const isSaved = element.classList.contains('saved');
+    const endpoint = isSaved ? `/job/${jobId}/unsave` : `/job/${jobId}/save`;
+    
+    fetch(endpoint, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            element.classList.toggle('saved');
+            // Update button appearance
+            if (element.classList.contains('saved')) {
+                if (element.querySelector('.star-icon')) {
+                    element.querySelector('.star-icon').textContent = '⭐';
+                } else {
+                    element.innerHTML = '⭐ Saved';
+                }
+            } else {
+                if (element.querySelector('.star-icon')) {
+                    element.querySelector('.star-icon').textContent = '☆';
+                } else {
+                    element.innerHTML = '☆ Save Job';
+                }
+            }
+        } else {
+            alert(data.error || 'Failed to update save status');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to update save status');
+    });
+}
+
+function copyToClipboard() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+        alert('Job link copied to clipboard!');
+    });
+}
+</script>
+{% endblock %}

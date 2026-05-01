@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Admin Dashboard</h1>
+    <p>Manage your job portal platform</p>
+</div>
+
+<div class="admin-nav">
+    <a href="{{ url_for('admin.dashboard') }}" class="nav-btn active">Dashboard</a>
+    <a href="{{ url_for('admin.manage_job_seekers') }}" class="nav-btn">Job Seekers</a>
+    <a href="{{ url_for('admin.manage_employers') }}" class="nav-btn">Employers</a>
+    <a href="{{ url_for('admin.manage_jobs') }}" class="nav-btn">Jobs</a>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stats-cards">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>{{ users|length }}</h3>
+                <p>Total Users</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">Stats</div>
+            <div class="stat-content">
+                <h3>{{ job_seekers|length }}</h3>
+                <p>Job Seekers</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-content">
+                <h3>{{ employers|length }}</h3>
+                <p>Employers</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-content">
+                <h3>{{ jobs|length }}</h3>
+                <p>Posted Jobs</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="recent-activity">
+        <div class="activity-section">
+            <h2>Recent Users</h2>
+            {% if users %}
+                <div class="data-table">
+                    <div class="table-header">
+                        <span>ID</span>
+                        <span>Name</span>
+                        <span>Email</span>
+                        <span>Role</span>
+                    </div>
+                    {% for user in users[:5] %}
+                    <div class="table-row">
+                        <span>{{ user['id'] }}</span>
+                        <span>{{ user['name'] }}</span>
+                        <span>{{ user['email'] }}</span>
+                        <span class="role-badge role-{{ user['role'] }}">{{ user['role'].title() }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No users found</p>
+            {% endif %}
+        </div>
+
+        <div class="activity-section">
+            <h2>Recent Jobs</h2>
+            {% if jobs %}
+                <div class="data-table">
+                    <div class="table-header">
+                        <span>ID</span>
+                        <span>Title</span>
+                        <span>Location</span>
+                        <span>Salary</span>
+                    </div>
+                    {% for job in jobs[:5] %}
+                    <div class="table-row">
+                        <span>{{ job['id'] }}</span>
+                        <span>{{ job['title'] }}</span>
+                        <span>{{ job['location'] }}</span>
+                        <span>${{ job['salary'] }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No jobs found</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

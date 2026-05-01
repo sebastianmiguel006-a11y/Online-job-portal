@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>My Applications</h1>
+    <p>Track the status of your job applications</p>
+</div>
+
+<div class="applications-section">
+    {% if applications %}
+        <div class="applications-list">
+            {% for app in applications %}
+            <div class="application-card">
+                <div class="application-header">
+                    <h3>Application #{{ app.id }}</h3>
+                    <span class="status status-{{ app.status.lower() }}">{{ app.status.title() }}</span>
+                </div>
+                <div class="application-details">
+                    <div class="detail-item">
+                        <span class="label">Job ID:</span>
+                        <span class="value">{{ app.job_id }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Applied:</span>
+                        <span class="value">{{ app.created_at if app.created_at else 'N/A' }}</span>
+                    </div>
+                </div>
+                <div class="application-resume">
+                    <h4>Your Resume</h4>
+                    <div class="resume-content">
+                        {{ app.resume[:300] }}{% if app.resume|length > 300 %}...{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-applications">
+            <div class="empty-state">
+                <h3>No applications yet</h3>
+                <p>You haven't applied for any jobs. Start exploring opportunities!</p>
+                <a href="{{ url_for('jobseeker.search_jobs') }}" class="btn-primary-large">Find Jobs</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<div class="applications-navigation">
+    <a href="{{ url_for('jobseeker.search_jobs') }}" class="nav-link">Search More Jobs</a>
+    <a href="{{ url_for('jobseeker.manage_profile') }}" class="nav-link">Manage Profile</a>
+</div>
+
+{% endblock %}
